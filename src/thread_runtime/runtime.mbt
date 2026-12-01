@@ -12,11 +12,11 @@ pub struct ThreadHandle {
 
 ///|
 /// WASI directory permission flags.
-pub type WasiDirPerms = Int
+pub type WasiDirPerms = Int32
 
 ///|
 /// WASI file permission flags.
-pub type WasiFilePerms = Int
+pub type WasiFilePerms = Int32
 
 ///|
 pub const WASI_DIR_PERMS_READ : WasiDirPerms = 1
@@ -48,11 +48,11 @@ extern "C" fn thread_runtime_delete_native(handle : UInt64) -> Unit = "wasmtime_
 extern "C" fn thread_runtime_spawn_wat_native(
   runtime : UInt64,
   wat : Bytes,
-  wat_len : Int,
+  wat_len : Int32,
   entry : Bytes,
-  entry_len : Int,
+  entry_len : Int32,
   args : Bytes,
-  args_len : Int,
+  args_len : Int32,
   error_out : Bytes,
 ) -> UInt64 = "wasmtime_thread_runtime_spawn_wat"
 
@@ -62,11 +62,11 @@ extern "C" fn thread_runtime_spawn_wat_native(
 extern "C" fn thread_runtime_spawn_wasm_native(
   runtime : UInt64,
   wasm : Bytes,
-  wasm_len : Int,
+  wasm_len : Int32,
   entry : Bytes,
-  entry_len : Int,
+  entry_len : Int32,
   args : Bytes,
-  args_len : Int,
+  args_len : Int32,
   error_out : Bytes,
 ) -> UInt64 = "wasmtime_thread_runtime_spawn_wasm"
 
@@ -75,7 +75,7 @@ extern "C" fn thread_runtime_spawn_wasm_native(
 extern "C" fn thread_runtime_precompile_cwasm_native(
   runtime : UInt64,
   wasm : Bytes,
-  wasm_len : Int,
+  wasm_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "wasmtime_thread_runtime_precompile_cwasm"
 
@@ -84,11 +84,11 @@ extern "C" fn thread_runtime_precompile_cwasm_native(
 extern "C" fn thread_runtime_spawn_cwasm_native(
   runtime : UInt64,
   cwasm : Bytes,
-  cwasm_len : Int,
+  cwasm_len : Int32,
   entry : Bytes,
-  entry_len : Int,
+  entry_len : Int32,
   args : Bytes,
-  args_len : Int,
+  args_len : Int32,
   error_out : Bytes,
 ) -> UInt64 = "wasmtime_thread_runtime_spawn_cwasm"
 
@@ -97,12 +97,12 @@ extern "C" fn thread_runtime_spawn_cwasm_native(
 extern "C" fn thread_runtime_spawn_cwasm_repeat_native(
   runtime : UInt64,
   cwasm : Bytes,
-  cwasm_len : Int,
+  cwasm_len : Int32,
   entry : Bytes,
-  entry_len : Int,
+  entry_len : Int32,
   args : Bytes,
-  args_len : Int,
-  repeat : Int,
+  args_len : Int32,
+  repeat : Int32,
   error_out : Bytes,
 ) -> UInt64 = "wasmtime_thread_runtime_spawn_cwasm_repeat"
 
@@ -111,12 +111,12 @@ extern "C" fn thread_runtime_spawn_cwasm_repeat_native(
 extern "C" fn thread_runtime_spawn_wasm_repeat_native(
   runtime : UInt64,
   wasm : Bytes,
-  wasm_len : Int,
+  wasm_len : Int32,
   entry : Bytes,
-  entry_len : Int,
+  entry_len : Int32,
   args : Bytes,
-  args_len : Int,
-  repeat : Int,
+  args_len : Int32,
+  repeat : Int32,
   error_out : Bytes,
 ) -> UInt64 = "wasmtime_thread_runtime_spawn_wasm_repeat"
 
@@ -126,11 +126,11 @@ extern "C" fn thread_runtime_spawn_wasm_repeat_native(
 extern "C" fn thread_runtime_wasi_preopen_dir_native(
   runtime : UInt64,
   host_path : Bytes,
-  host_len : Int,
+  host_len : Int32,
   guest_path : Bytes,
-  guest_len : Int,
-  dir_perms : Int,
-  file_perms : Int,
+  guest_len : Int32,
+  dir_perms : Int32,
+  file_perms : Int32,
   error_out : Bytes,
 ) -> Bool = "wasmtime_thread_runtime_wasi_preopen_dir"
 
@@ -140,7 +140,7 @@ extern "C" fn thread_runtime_wasi_preopen_dir_native(
 extern "C" fn thread_runtime_wasi_set_argv_native(
   runtime : UInt64,
   argv_bytes : Bytes,
-  argv_len : Int,
+  argv_len : Int32,
   error_out : Bytes,
 ) -> Bool = "wasmtime_thread_runtime_wasi_set_argv_bytes"
 
@@ -191,7 +191,7 @@ extern "C" fn thread_runtime_mem_write_native(
   runtime : UInt64,
   offset : UInt64,
   src : Bytes,
-  len : Int,
+  len : Int32,
   error_out : Bytes,
 ) -> Bool = "wasmtime_thread_runtime_mem_write"
 
@@ -202,7 +202,7 @@ extern "C" fn thread_runtime_mem_read_native(
   runtime : UInt64,
   offset : UInt64,
   dst : Bytes,
-  len : Int,
+  len : Int32,
   error_out : Bytes,
 ) -> Bool = "wasmtime_thread_runtime_mem_read"
 
@@ -241,13 +241,17 @@ pub fn shared_pages_for_bytes(bytes : UInt64) -> UInt64 {
 
 ///|
 /// Create a runtime with wasm threads + shared memory enabled.
-pub fn thread_runtime_new(shared_pages : Int) -> Result[ThreadRuntime, Error] {
+#warnings("-78")
+pub fn thread_runtime_new(shared_pages : Int32) -> Result[ThreadRuntime, Error] {
   if shared_pages <= 0 {
     return Err(@builtin.Failure::Failure("shared_pages must be > 0"))
   }
   let err_ptr = @wasmtime.make_ptr_buffer()
-  let handle = thread_runtime_new_native(Int::to_uint64(shared_pages), err_ptr)
-  if handle == 0 || !(@wasmtime.ptr_buffer_is_null(err_ptr)) {
+  let handle = thread_runtime_new_native(
+    Int32::to_uint64(shared_pages),
+    err_ptr,
+  )
+  if handle == 0 || !@wasmtime.ptr_buffer_is_null(err_ptr) {
     Err(take_error_or(err_ptr, "thread_runtime_new failed"))
   } else {
     Ok(ThreadRuntime::{ handle, })
@@ -262,6 +266,7 @@ pub fn thread_runtime_delete(rt : ThreadRuntime) -> Unit {
 
 ///|
 /// Spawn a wasm thread from WAT (entry must return no values).
+#warnings("-78")
 pub fn thread_runtime_spawn_wat(
   rt : ThreadRuntime,
   wat : String,
@@ -281,7 +286,7 @@ pub fn thread_runtime_spawn_wat(
     args.length(),
     err_ptr,
   )
-  if handle == 0 || !(@wasmtime.ptr_buffer_is_null(err_ptr)) {
+  if handle == 0 || !@wasmtime.ptr_buffer_is_null(err_ptr) {
     Err(take_error_or(err_ptr, "thread_runtime_spawn_wat failed"))
   } else {
     Ok(ThreadHandle::{ handle, })
@@ -290,6 +295,7 @@ pub fn thread_runtime_spawn_wat(
 
 ///|
 /// Spawn a wasm thread from WASM bytes (entry must return no values).
+#warnings("-78")
 pub fn thread_runtime_spawn_wasm(
   rt : ThreadRuntime,
   wasm : Bytes,
@@ -308,7 +314,7 @@ pub fn thread_runtime_spawn_wasm(
     args.length(),
     err_ptr,
   )
-  if handle == 0 || !(@wasmtime.ptr_buffer_is_null(err_ptr)) {
+  if handle == 0 || !@wasmtime.ptr_buffer_is_null(err_ptr) {
     Err(take_error_or(err_ptr, "thread_runtime_spawn_wasm failed"))
   } else {
     Ok(ThreadHandle::{ handle, })
@@ -317,6 +323,7 @@ pub fn thread_runtime_spawn_wasm(
 
 ///|
 /// Precompile a wasm module into a serialized cwasm blob.
+#warnings("-78")
 pub fn thread_runtime_precompile_cwasm(
   rt : ThreadRuntime,
   wasm : Bytes,
@@ -328,7 +335,7 @@ pub fn thread_runtime_precompile_cwasm(
     wasm.length(),
     err_ptr,
   )
-  if !(@wasmtime.ptr_buffer_is_null(err_ptr)) {
+  if !@wasmtime.ptr_buffer_is_null(err_ptr) {
     Err(take_error_or(err_ptr, "thread_runtime_precompile_cwasm failed"))
   } else {
     Ok(bytes)
@@ -337,6 +344,7 @@ pub fn thread_runtime_precompile_cwasm(
 
 ///|
 /// Spawn a wasm thread from cwasm bytes (entry must return no values).
+#warnings("-78")
 pub fn thread_runtime_spawn_cwasm(
   rt : ThreadRuntime,
   cwasm : Bytes,
@@ -355,7 +363,7 @@ pub fn thread_runtime_spawn_cwasm(
     args.length(),
     err_ptr,
   )
-  if handle == 0 || !(@wasmtime.ptr_buffer_is_null(err_ptr)) {
+  if handle == 0 || !@wasmtime.ptr_buffer_is_null(err_ptr) {
     Err(take_error_or(err_ptr, "thread_runtime_spawn_cwasm failed"))
   } else {
     Ok(ThreadHandle::{ handle, })
@@ -364,12 +372,13 @@ pub fn thread_runtime_spawn_cwasm(
 
 ///|
 /// Spawn a cwasm thread and run the entry multiple times in the same instance.
+#warnings("-78")
 pub fn thread_runtime_spawn_cwasm_repeat(
   rt : ThreadRuntime,
   cwasm : Bytes,
   entry : String,
   args : Bytes,
-  repeat : Int,
+  repeat : Int32,
 ) -> Result[ThreadHandle, Error] {
   if repeat <= 0 {
     return Err(@builtin.Failure::Failure("repeat must be > 0"))
@@ -387,7 +396,7 @@ pub fn thread_runtime_spawn_cwasm_repeat(
     repeat,
     err_ptr,
   )
-  if handle == 0 || !(@wasmtime.ptr_buffer_is_null(err_ptr)) {
+  if handle == 0 || !@wasmtime.ptr_buffer_is_null(err_ptr) {
     Err(take_error_or(err_ptr, "thread_runtime_spawn_cwasm_repeat failed"))
   } else {
     Ok(ThreadHandle::{ handle, })
@@ -396,12 +405,13 @@ pub fn thread_runtime_spawn_cwasm_repeat(
 
 ///|
 /// Spawn a wasm thread and run the entry multiple times in the same instance.
+#warnings("-78")
 pub fn thread_runtime_spawn_wasm_repeat(
   rt : ThreadRuntime,
   wasm : Bytes,
   entry : String,
   args : Bytes,
-  repeat : Int,
+  repeat : Int32,
 ) -> Result[ThreadHandle, Error] {
   if repeat <= 0 {
     return Err(@builtin.Failure::Failure("repeat must be > 0"))
@@ -419,7 +429,7 @@ pub fn thread_runtime_spawn_wasm_repeat(
     repeat,
     err_ptr,
   )
-  if handle == 0 || !(@wasmtime.ptr_buffer_is_null(err_ptr)) {
+  if handle == 0 || !@wasmtime.ptr_buffer_is_null(err_ptr) {
     Err(take_error_or(err_ptr, "thread_runtime_spawn_wasm_repeat failed"))
   } else {
     Ok(ThreadHandle::{ handle, })
@@ -429,7 +439,7 @@ pub fn thread_runtime_spawn_wasm_repeat(
 ///|
 fn encode_argv_bytes(args : Array[String]) -> Bytes {
   if args.is_empty() {
-    Bytes::default()
+    Default::default()
   } else {
     let out : Array[Byte] = []
     for arg in args {
@@ -445,12 +455,13 @@ fn encode_argv_bytes(args : Array[String]) -> Bytes {
 
 ///|
 /// Configure WASI preopen directory for the runtime.
+#warnings("-78")
 pub fn thread_runtime_wasi_preopen_dir(
   rt : ThreadRuntime,
   host_path : String,
-  guest_path? : String = ".",
-  dir_perms? : WasiDirPerms = WASI_DIR_PERMS_READ,
-  file_perms? : WasiFilePerms = WASI_FILE_PERMS_READ,
+  guest_path~ : String = ".",
+  dir_perms~ : WasiDirPerms = WASI_DIR_PERMS_READ,
+  file_perms~ : WasiFilePerms = WASI_FILE_PERMS_READ,
 ) -> Result[Unit, Error] {
   let err_ptr = @wasmtime.make_ptr_buffer()
   let host_bytes = @utf8.encode(host_path)
@@ -474,6 +485,7 @@ pub fn thread_runtime_wasi_preopen_dir(
 
 ///|
 /// Configure WASI argv for the runtime.
+#warnings("-78")
 pub fn thread_runtime_wasi_set_argv(
   rt : ThreadRuntime,
   argv : Array[String],
@@ -495,6 +507,7 @@ pub fn thread_runtime_wasi_set_argv(
 
 ///|
 /// Configure WASI to inherit argv from host process.
+#warnings("-78")
 pub fn thread_runtime_wasi_inherit_argv(
   rt : ThreadRuntime,
 ) -> Result[Unit, Error] {
@@ -509,6 +522,7 @@ pub fn thread_runtime_wasi_inherit_argv(
 
 ///|
 /// Configure WASI to inherit stdio from host process.
+#warnings("-78")
 pub fn thread_runtime_wasi_inherit_stdio(
   rt : ThreadRuntime,
 ) -> Result[Unit, Error] {
@@ -523,6 +537,7 @@ pub fn thread_runtime_wasi_inherit_stdio(
 
 ///|
 /// Join a spawned wasm thread.
+#warnings("-78")
 pub fn thread_runtime_join(handle : ThreadHandle) -> Result[Unit, Error] {
   let err_ptr = @wasmtime.make_ptr_buffer()
   let ok = thread_runtime_join_native(handle.handle, err_ptr)
@@ -535,6 +550,7 @@ pub fn thread_runtime_join(handle : ThreadHandle) -> Result[Unit, Error] {
 
 ///|
 /// Try join a spawned wasm thread (returns false if still running).
+#warnings("-78")
 pub fn thread_runtime_try_join(handle : ThreadHandle) -> Result[Bool, Error] {
   let err_ptr = @wasmtime.make_ptr_buffer()
   let done = thread_runtime_try_join_native(handle.handle, err_ptr)
@@ -547,6 +563,7 @@ pub fn thread_runtime_try_join(handle : ThreadHandle) -> Result[Bool, Error] {
 
 ///|
 /// Detach a spawned wasm thread (drops the handle).
+#warnings("-78")
 pub fn thread_runtime_detach(handle : ThreadHandle) -> Result[Unit, Error] {
   let err_ptr = @wasmtime.make_ptr_buffer()
   let ok = thread_runtime_detach_native(handle.handle, err_ptr)
@@ -559,6 +576,7 @@ pub fn thread_runtime_detach(handle : ThreadHandle) -> Result[Unit, Error] {
 
 ///|
 /// Write bytes into shared memory at the given offset.
+#warnings("-78")
 pub fn thread_runtime_mem_write(
   rt : ThreadRuntime,
   offset : UInt64,
@@ -581,10 +599,11 @@ pub fn thread_runtime_mem_write(
 
 ///|
 /// Read bytes from shared memory at the given offset.
+#warnings("-78")
 pub fn thread_runtime_mem_read(
   rt : ThreadRuntime,
   offset : UInt64,
-  len : Int,
+  len : Int32,
 ) -> Result[Bytes, Error] {
   if len < 0 {
     return Err(

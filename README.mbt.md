@@ -10,59 +10,15 @@ bridge that verifies native linking and exposes `version()` plus basic engine li
 
 ## Build Requirements
 
-This repo vendors Wasmtime as a git submodule and builds the C API via a
-MoonBit `pre-build` hook. You need a Rust toolchain (cargo) available.
+The native build requires Git, Bash, Python 3, and a Rust toolchain with Cargo.
 
-The build hook:
+Moon builds the Wasmtime C API from the commit pinned in `deps/wasmtime.rev`
+and supplies the native link flags. The first build checks out the pinned code
+if needed. The build script records the revision and library path in
+`src/build-stamps/wasmtime_build.stamp`.
 
-- initializes `deps/wasmtime` (git submodule)
-- runs `cargo build -p wasmtime-c-api --release`
-
-When `deps/wasmtime` is missing (e.g. installed via `.mooncakes`), the build
-script will clone Wasmtime from GitHub and checkout the pinned commit in
-`deps/wasmtime.rev` before building. Git is required in that case.
-
-The link flags are set in `src/moon.pkg`:
-
-```text
-cc-link-flags: -Ldeps/wasmtime/target/release -lwasmtime
-```
-
-The pre-build step also generates `src/wasmtime_version.h` from
-`deps/wasmtime/crates/c-api/include/wasmtime.h` so the MoonBit API can expose
-the Wasmtime version without depending on the full C headers during compile.
-
-## Using as a dependency (.mooncakes)
-
-When this module is installed as a dependency under
-`.mooncakes/mizchi/wasmtime`, the pre-build hook in this repo is not executed
-automatically. If you need Wasmtime built from a consumer module, add a
-pre-build step there to call the script inside `.mooncakes`.
-
-Example `moon.pkg` in the consumer:
-
-```
-import {
-  "mizchi/wasmtime",
-}
-
-options(
-  "pre-build": [
-    {
-      "input": [
-        ".mooncakes/mizchi/wasmtime/src/scripts/build-wasmtime.sh"
-      ],
-      "output": [
-        "build-stamps/wasmtime_prebuild.stamp"
-      ],
-      "command": "mkdir -p build-stamps && bash .mooncakes/mizchi/wasmtime/src/scripts/build-wasmtime.sh src/build-stamps/wasmtime_build.stamp && date -u +%Y-%m-%dT%H:%M:%SZ > $output"
-    }
-  ],
-)
-```
-
-The build script writes a log at `src/build-stamps/wasmtime_build.stamp` so you
-can confirm the cwd and resolved paths.
+Applications can import `mizchi/wasmtime` in `moon.pkg` and build with
+`moon build --target native`.
 
 ## Quick Commands
 

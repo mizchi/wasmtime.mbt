@@ -2,35 +2,35 @@
 package "mizchi/wasmtime"
 
 // Values
-pub const OPT_LEVEL_NONE : Int = 0
+pub const OPT_LEVEL_NONE : Int32 = 0
 
-pub const OPT_LEVEL_SPEED : Int = 1
+pub const OPT_LEVEL_SPEED : Int32 = 1
 
-pub const OPT_LEVEL_SPEED_AND_SIZE : Int = 2
+pub const OPT_LEVEL_SPEED_AND_SIZE : Int32 = 2
 
-pub const PROFILING_STRATEGY_JITDUMP : Int = 1
+pub const PROFILING_STRATEGY_JITDUMP : Int32 = 1
 
-pub const PROFILING_STRATEGY_NONE : Int = 0
+pub const PROFILING_STRATEGY_NONE : Int32 = 0
 
-pub const PROFILING_STRATEGY_PERFMAP : Int = 3
+pub const PROFILING_STRATEGY_PERFMAP : Int32 = 3
 
-pub const PROFILING_STRATEGY_VTUNE : Int = 2
+pub const PROFILING_STRATEGY_VTUNE : Int32 = 2
 
-pub const STRATEGY_AUTO : Int = 0
+pub const STRATEGY_AUTO : Int32 = 0
 
-pub const STRATEGY_CRANELIFT : Int = 1
+pub const STRATEGY_CRANELIFT : Int32 = 1
 
-pub const VALKIND_EXTERNREF : Int = 128
+pub const VALKIND_EXTERNREF : Int32 = 128
 
-pub const VALKIND_F32 : Int = 2
+pub const VALKIND_F32 : Int32 = 2
 
-pub const VALKIND_F64 : Int = 3
+pub const VALKIND_F64 : Int32 = 3
 
-pub const VALKIND_FUNCREF : Int = 129
+pub const VALKIND_FUNCREF : Int32 = 129
 
-pub const VALKIND_I32 : Int = 0
+pub const VALKIND_I32 : Int32 = 0
 
-pub const VALKIND_I64 : Int = 1
+pub const VALKIND_I64 : Int32 = 1
 
 pub fn async_context_delete(Engine, WasmtimeStore) -> Unit
 
@@ -46,7 +46,7 @@ pub fn config_async_stack_size_set(Config, UInt64) -> Unit
 
 pub fn config_cache_config_load(Config, String) -> WasmtimeError
 
-pub fn config_cache_config_load_bytes(Config, Bytes, Int) -> WasmtimeError
+pub fn config_cache_config_load_bytes(Config, Bytes, Int32) -> WasmtimeError
 
 pub fn config_cache_config_load_default(Config) -> WasmtimeError
 
@@ -56,15 +56,15 @@ pub fn config_cranelift_debug_verifier_set(Config, Bool) -> Unit
 
 pub fn config_cranelift_flag_enable(Config, String) -> Unit
 
-pub fn config_cranelift_flag_enable_bytes(Config, Bytes, Int) -> Unit
+pub fn config_cranelift_flag_enable_bytes(Config, Bytes, Int32) -> Unit
 
 pub fn config_cranelift_flag_set(Config, String, String) -> Unit
 
-pub fn config_cranelift_flag_set_bytes(Config, Bytes, Int, Bytes, Int) -> Unit
+pub fn config_cranelift_flag_set_bytes(Config, Bytes, Int32, Bytes, Int32) -> Unit
 
 pub fn config_cranelift_nan_canonicalization_set(Config, Bool) -> Unit
 
-pub fn config_cranelift_opt_level_set(Config, Int) -> Unit
+pub fn config_cranelift_opt_level_set(Config, Int32) -> Unit
 
 pub fn config_debug_info_set(Config, Bool) -> Unit
 
@@ -92,17 +92,17 @@ pub fn config_new() -> Config
 
 pub fn config_parallel_compilation_set(Config, Bool) -> Unit
 
-pub fn config_profiler_set(Config, Int) -> Unit
+pub fn config_profiler_set(Config, Int32) -> Unit
 
 pub fn config_shared_memory_set(Config, Bool) -> Unit
 
 pub fn config_signals_based_traps_set(Config, Bool) -> Unit
 
-pub fn config_strategy_set(Config, Int) -> Unit
+pub fn config_strategy_set(Config, Int32) -> Unit
 
 pub fn config_target_set(Config, String) -> WasmtimeError
 
-pub fn config_target_set_bytes(Config, Bytes, Int) -> WasmtimeError
+pub fn config_target_set_bytes(Config, Bytes, Int32) -> WasmtimeError
 
 pub fn config_wasm_bulk_memory_set(Config, Bool) -> Unit
 
@@ -158,7 +158,7 @@ pub fn func_buffer_new_with_ptr(Context, FuncType, UInt64, UInt64, UInt64) -> By
 
 pub fn func_call_async(Context, Bytes, Bytes, Bytes, Bytes, Bytes) -> CallFuture raise
 
-pub fn func_call_async_bytes(Context, Bytes, Bytes, Int, Bytes, Int, Bytes, Bytes) -> CallFuture
+pub fn func_call_async_bytes(Context, Bytes, Bytes, Int32, Bytes, Int32, Bytes, Bytes) -> CallFuture
 
 pub fn func_call_async_result(Context, Bytes, Bytes, Bytes, Bytes, Bytes) -> Result[CallFuture, Error]
 
@@ -168,13 +168,13 @@ pub fn func_new_ptr_bytes(Context, FuncType, UInt64, UInt64, UInt64, Bytes) -> U
 
 pub fn func_noop_callback_ptr() -> UInt64
 
-pub fn func_sizeof() -> Int
+pub fn func_sizeof() -> Int32
 
 pub fn functype_delete(FuncType) -> Unit
 
 pub fn functype_is_null(FuncType) -> Bool
 
-pub fn functype_new_from_kinds(Bytes, Int, Bytes, Int) -> FuncType
+pub fn functype_new_from_kinds(Bytes, Int32, Bytes, Int32) -> FuncType
 
 pub fn functype_new_from_valkinds(Bytes, Bytes) -> FuncType
 
@@ -184,9 +184,9 @@ pub fn functype_new_from_valkinds_result(Bytes, Bytes) -> Result[FuncType, Error
 
 pub fn instance_pre_instantiate_async_bytes(InstancePre, Context, Bytes, Bytes, Bytes) -> CallFuture
 
-pub fn instance_sizeof() -> Int
+pub fn instance_sizeof() -> Int32
 
-pub fn linker_define_async_func_ptr(Linker, Bytes, Int, Bytes, Int, FuncType, UInt64, UInt64, UInt64) -> WasmtimeError
+pub fn linker_define_async_func_ptr(Linker, Bytes, Int32, Bytes, Int32, FuncType, UInt64, UInt64, UInt64) -> WasmtimeError
 
 pub fn linker_instantiate_async_bytes(Linker, Context, Module, Bytes, Bytes, Bytes) -> CallFuture
 
@@ -198,7 +198,7 @@ pub fn make_ptr_buffer() -> Bytes
 
 pub fn make_stack_creator_buffer() -> Bytes
 
-pub fn make_val_buffer(Int) -> Bytes
+pub fn make_val_buffer(Int32) -> Bytes
 
 pub fn noop_callback_ptr() -> UInt64
 
@@ -214,9 +214,9 @@ pub fn ptr_is_null(Bytes) -> Bool
 
 pub fn ptr_read_u64(Bytes) -> UInt64
 
-pub fn ptr_sizeof() -> Int
+pub fn ptr_sizeof() -> Int32
 
-pub fn stack_creator_sizeof() -> Int
+pub fn stack_creator_sizeof() -> Int32
 
 pub fn store_delete(Store) -> Unit
 
@@ -226,51 +226,51 @@ pub fn trap_delete_ptr(Bytes) -> Unit
 
 pub fn trap_delete_ptr_buffer(Bytes) -> Unit
 
-pub fn val_buffer_count(Bytes) -> Int
+pub fn val_buffer_count(Bytes) -> Int32
 
-pub fn val_buffer_count_or_raise(Bytes) -> Int raise
+pub fn val_buffer_count_or_raise(Bytes) -> Int32 raise
 
-pub fn val_buffer_count_result(Bytes) -> Result[Int, Error]
+pub fn val_buffer_count_result(Bytes) -> Result[Int32, Error]
 
-pub fn val_buffer_get_f32(Bytes, Int) -> Float
+pub fn val_buffer_get_f32(Bytes, Int32) -> Float
 
-pub fn val_buffer_get_f64(Bytes, Int) -> Double
+pub fn val_buffer_get_f64(Bytes, Int32) -> Double
 
-pub fn val_buffer_get_i32(Bytes, Int) -> Int
+pub fn val_buffer_get_i32(Bytes, Int32) -> Int32
 
-pub fn val_buffer_get_i64(Bytes, Int) -> Int64
+pub fn val_buffer_get_i64(Bytes, Int32) -> Int64
 
-pub fn val_buffer_set_f32(Bytes, Int, Float) -> Unit
+pub fn val_buffer_set_f32(Bytes, Int32, Float) -> Unit
 
-pub fn val_buffer_set_f64(Bytes, Int, Double) -> Unit
+pub fn val_buffer_set_f64(Bytes, Int32, Double) -> Unit
 
-pub fn val_buffer_set_i32(Bytes, Int, Int) -> Unit
+pub fn val_buffer_set_i32(Bytes, Int32, Int32) -> Unit
 
-pub fn val_buffer_set_i64(Bytes, Int, Int64) -> Unit
+pub fn val_buffer_set_i64(Bytes, Int32, Int64) -> Unit
 
-pub fn val_buffer_unroot_at(Bytes, Int) -> Unit
+pub fn val_buffer_unroot_at(Bytes, Int32) -> Unit
 
-pub fn val_get_f32_at(Bytes, Int) -> Float
+pub fn val_get_f32_at(Bytes, Int32) -> Float
 
-pub fn val_get_f64_at(Bytes, Int) -> Double
+pub fn val_get_f64_at(Bytes, Int32) -> Double
 
-pub fn val_get_i32_at(Bytes, Int) -> Int
+pub fn val_get_i32_at(Bytes, Int32) -> Int32
 
-pub fn val_get_i64_at(Bytes, Int) -> Int64
+pub fn val_get_i64_at(Bytes, Int32) -> Int64
 
-pub fn val_kind_at(Bytes, Int) -> Int
+pub fn val_kind_at(Bytes, Int32) -> Int32
 
-pub fn val_set_f32_at(Bytes, Int, Float) -> Unit
+pub fn val_set_f32_at(Bytes, Int32, Float) -> Unit
 
-pub fn val_set_f64_at(Bytes, Int, Double) -> Unit
+pub fn val_set_f64_at(Bytes, Int32, Double) -> Unit
 
-pub fn val_set_i32_at(Bytes, Int, Int) -> Unit
+pub fn val_set_i32_at(Bytes, Int32, Int32) -> Unit
 
-pub fn val_set_i64_at(Bytes, Int, Int64) -> Unit
+pub fn val_set_i64_at(Bytes, Int32, Int64) -> Unit
 
-pub fn val_sizeof() -> Int
+pub fn val_sizeof() -> Int32
 
-pub fn val_unroot_at(Bytes, Int) -> Unit
+pub fn val_unroot_at(Bytes, Int32) -> Unit
 
 pub fn version() -> String
 
@@ -320,13 +320,12 @@ pub type WasmtimeError
 pub type WasmtimeStore
 
 // Type aliases
-pub type OptLevel = Int
+pub type OptLevel = Int32
 
-pub type ProfilingStrategy = Int
+pub type ProfilingStrategy = Int32
 
-pub type Strategy = Int
+pub type Strategy = Int32
 
-pub type ValKind = Int
+pub type ValKind = Int32
 
 // Traits
-

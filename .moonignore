@@ -1,0 +1,11 @@
+.DS_Store
+_build/
+src/build-stamps/
+target/
+target
+dist/
+.mooncakes/
+.moonagent/
+.jj/
+
+deps/wasmtime/

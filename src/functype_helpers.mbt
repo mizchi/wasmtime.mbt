@@ -6,6 +6,7 @@ pub fn functype_new_from_valkinds(params : Bytes, results : Bytes) -> FuncType {
 
 ///|
 /// Create a function type and return a Result.
+#warnings("-78")
 pub fn functype_new_from_valkinds_result(
   params : Bytes,
   results : Bytes,
