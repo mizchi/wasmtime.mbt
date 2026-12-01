@@ -7,7 +7,7 @@ Get the Wasmtime version string from the native library.
 ```mbt check
 ///|
 test {
-  inspect(version().length() > 0, content="true")
+  inspect(@wasmtime.version().length() > 0, content="true")
 }
 ```
 

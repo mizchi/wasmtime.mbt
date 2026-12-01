@@ -29,6 +29,8 @@ jobs:
       - name: Moon check
         run: moon check --deny-warn --target native
       - name: Moon test
-        env:
-          LD_LIBRARY_PATH: ${{ github.workspace }}/deps/wasmtime/target/release
         run: moon test --target native --release
+      - name: Build and run the Wasmtime version example
+        run: |
+          moon build --target native --release
+          moon run --target native --release src/main
